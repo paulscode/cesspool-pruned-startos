@@ -81,6 +81,7 @@ One file model, `store.json` on the `startos` volume. It is StartOS-level state:
 | `indexer`        | `none`, `electrs-pruned`, `fulcrum-pruned`, `fulcrum`, `electrs` | `none`     | Select Indexer   |
 | `backfill`       | `true`, `false`                                                  | `true`     | Backfill History |
 | `storageLimitGb` | `10`, `25`, `50`, `100`, `250`, `500`, `0` (no limit)            | `50`       | Storage Limit    |
+| `mempool`        | `true`, `false`                                                  | `true`     | Mempool          |
 | `lightning`      | `none`, `lnd`, `lightning-fork`, `cln`                           | `none`     | Enable Lightning |
 
 It is seeded with its defaults on every init, and a field that is missing or unreadable reads as its default. A hand edit survives until the next action that writes the same field. The chain is not in it: the app asks the node.
@@ -152,6 +153,10 @@ Sets `backfill`. Off stops the rebuilding of discarded blocks and keeps what is 
 
 Sets `storageLimitGb`, per chain. Lowering it below what is stored drops the oldest blocks at the next update, which is not reversible beside a pruned node with no indexer. Raising it lets history fill in further.
 
+### Mempool
+
+Sets `mempool` (`CESSPOOL_MEMPOOL`). On, the updater runs a mempool watcher beside the grading (`tools/mempool.py`): every two seconds it asks the node what is waiting, grades new arrivals with the same engine, projects the next blocks (the first from `getblocktemplate`), audits each new block against the template from just before it, and writes static JSON under the site's `/d/m/`. Off stops it and removes those files. Either way the updater also runs the transaction checker for **Check a transaction** (`tools/preview_server.py`, 127.0.0.1:8082 in the updater, which the web daemon reaches over the loopback both share): `testmempoolaccept` and the engine, one request at a time, nothing broadcast. Measured on this server: about 50 MB of memory and 0.2 s a turn on a Knots SHA256 mempool of 1,200 transactions.
+
 ### Enable Lightning
 
 Sets `lightning`. Adds Lightning pages built from the chosen node's view of the public channel graph. Read-only, public information only. Refused for Lightning Fork while Select Node is on the SHA256 Companion. The node must follow the same chain as the Bitcoin node; the app compares the two and reports a mismatch rather than mixing data.
@@ -216,6 +221,7 @@ startos_managed_env_vars:
   - CESSPOOL_ELECTRUM_PORT
   - CESSPOOL_BACKFILL
   - CESSPOOL_MAX_GB
+  - CESSPOOL_MEMPOOL
   - CESSPOOL_LN_BACKEND
   - CESSPOOL_LND_REST_URL
   - CESSPOOL_LND_TLS_CERT

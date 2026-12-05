@@ -24,7 +24,7 @@ export const manifest = setupManifest({
       // publish-image.yml, for amd64 and arm64. A bump starts there; see
       // UPDATING.md.
       source: {
-        dockerTag: 'ghcr.io/paulscode/cesspool-pruned:v0.2.0-pruned.1',
+        dockerTag: 'ghcr.io/paulscode/cesspool-pruned:v0.3.0-pruned.1',
       },
       arch: ['x86_64', 'aarch64'],
       // Never run this image under emulation. Left unset, emulateMissing

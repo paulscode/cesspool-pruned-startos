@@ -52,6 +52,8 @@ const shape = z.looseObject({
   indexer: z.enum([...indexers, 'none']).catch('none'),
   /** Whether to rebuild that history when an indexer is selected. */
   backfill: z.boolean().catch(true),
+  /** Whether to follow the node's mempool: the holding tank, projected blocks, waiting transactions. */
+  mempool: z.boolean().catch(true),
   /** Disk ceiling for a chain's blocks and pages, in GB; 0 for none. */
   storageLimitGb: z
     .union([

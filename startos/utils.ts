@@ -85,6 +85,10 @@ export const backfillEnabled = async (effects: T.Effects) =>
   (await settled(() => storeJson.read((s) => s?.backfill).const(effects))) ??
   true
 
+export const mempoolEnabled = async (effects: T.Effects) =>
+  (await settled(() => storeJson.read((s) => s?.mempool).const(effects))) ??
+  true
+
 export const storageLimit = async (effects: T.Effects) =>
   (await settled(() =>
     storeJson.read((s) => s?.storageLimitGb).const(effects),

@@ -8,6 +8,7 @@ import { i18n } from './i18n'
 import { sdk } from './sdk'
 import {
   backfillEnabled,
+  mempoolEnabled,
   bitcoindRpcBridge,
   btcMountpoint,
   clnMountpoint,
@@ -54,13 +55,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting Cesspool Pruned'))
 
   // Every one of these is a `.const` read: changing the node, the indexer, the
-  // Lightning node, the backfill switch or the storage limit restarts the two
+  // Lightning node, the backfill and mempool switches or the storage limit restarts the two
   // daemons with the new environment. That is all a change needs; the app
   // keeps its state per chain and picks up where it was.
   const backend = await selectedBackend(effects)
   const indexer = await selectedIndexer(effects)
   const lightning = await selectedLightning(effects)
   const backfill = await backfillEnabled(effects)
+  const mempool = await mempoolEnabled(effects)
   const limitGb = await storageLimit(effects)
 
   // Addresses, read from each chosen package's own binding on the bridge. A
@@ -155,6 +157,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ? `${btcMountpoint}/${nodeNetwork}/.cookie`
       : `${btcMountpoint}/.cookie`,
     CESSPOOL_BACKFILL: backfill ? '1' : '0',
+    CESSPOOL_MEMPOOL: mempool ? '1' : '0',
     CESSPOOL_MAX_GB: String(limitGb),
   }
   if (rpc) env.CESSPOOL_RPC_URL = `http://${rpc}`
